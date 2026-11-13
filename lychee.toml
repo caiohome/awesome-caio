@@ -20,4 +20,5 @@ exclude = [
   "^https://awesome\\.re/badge",
   "^https://api\\.star-history\\.com",
   "^https://(www\\.)?caiohome\\.com/?$",
+  "^https://github\\.com/caiohome/awesome-caio/stargazers$",
 ]
