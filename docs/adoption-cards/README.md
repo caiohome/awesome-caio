@@ -24,6 +24,7 @@ Keep cards short enough to update on the same PR as any version bump. This direc
 | [`05-cyber-ai-defense-soc.md`](05-cyber-ai-defense-soc.md) | Security for AI + AI for SecOps | safetensors/cosign/Trivy + nono + OpenSearch + Vigil (pilot) | Approved vendor blue-team tiers (Daybreak Blue) + internal open-weight lane |
 | [`06-data-platform.md`](06-data-platform.md) | DB, OLAP, object store, lakehouse & MinIO exit | PostgreSQL/DuckDB + StarRocks + Iceberg + SeaweedFS (or Silo for MinIO continuity) | Ceph object storage; Silo drop-in (AGPL) vs clean S3 migration tracks for legacy MinIO |
 | [`07-business-systems-of-record.md`](07-business-systems-of-record.md) | Open ERP/CRM/BPM/CAD/office systems under agents | Odoo CE / ERPNext / OFBiz + Flowable BPMN + Blender/CadQuery | API-only draft-write for agents; standard format exports & restore drills |
+| [`08-frontend-and-ai-ui.md`](08-frontend-and-ai-ui.md) | Frontend stack, headless UI & AI streaming | Next.js/Vite + Tailwind + shadcn/ui (or AntD/Element Plus) + AI SDK + DOMPurify | Immutable image rollback + non-stream JSON fallback; RSC hourly CVE trigger |
 
 ## Review cadence · 复核节奏
 

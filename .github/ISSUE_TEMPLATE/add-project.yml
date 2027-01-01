@@ -40,6 +40,7 @@ body:
         - "23 · Industrial Design, CAD, CAE & Factory Systems"
         - "24 · ERP, CRM & Enterprise Management Systems"
         - "25 · Office, Collaboration, Workflow & IT Operations"
+        - "26 · Frontend Engineering, UI Primitives & Design Taste"
         - "Other / not sure"
     validations:
       required: true
