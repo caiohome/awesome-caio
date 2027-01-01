@@ -30,6 +30,12 @@ Every entry answers one question: can this open-source project be brought into a
 - [Industrial Design, CAD, CAE and Factory Systems](#industrial-design-cad-cae-and-factory-systems)
 - [ERP, CRM and Enterprise Management Systems](#erp-crm-and-enterprise-management-systems)
 - [Office, Collaboration, Workflow and IT Operations](#office-collaboration-workflow-and-it-operations)
+- [Frontend Engineering, UI Primitives and Design Taste](#frontend-engineering-ui-primitives-and-design-taste)
+- [Data: Databases, Warehouses and Data Lakes](#data-databases-warehouses-and-data-lakes)
+- [3D, Media and Creative Production](#3d-media-and-creative-production)
+- [Industrial Design, CAD, CAE and Factory Systems](#industrial-design-cad-cae-and-factory-systems)
+- [ERP, CRM and Enterprise Management Systems](#erp-crm-and-enterprise-management-systems)
+- [Office, Collaboration, Workflow and IT Operations](#office-collaboration-workflow-and-it-operations)
 - [Related](#related)
 
 ## Philosophy and Concepts
@@ -961,6 +967,110 @@ Every entry answers one question: can this open-source project be brought into a
 - [NocoBase](https://github.com/nocobase/nocobase) - Plugin-driven no-code business application builder (active `v2.x` tag line) — Custom `LICENSE.txt` (updated Nov 16, 2026, explicitly applying to NocoBase 3 and later): incorporates Apache-2.0 for Community Edition with custom §5 conditions — may not remove/change branding statements or IP notices, and bars publicly releasing plugins, skills or templates substantially similar to paid Commercial Edition features — hence  custom conditional license, not plain Apache. Older NocoBase 2 stays under its previous license — check exact major version deployed. Global, production, conditional, self-hostable, caveat-review-required.
 - [Formbricks](https://github.com/formbricks/formbricks) - Open-source experience and survey management (Qualtrics-style internal employee pulse surveys, customer NPS/feedback) — `LICENSE` is AGPL outside specified MIT client/SDK packages and marks `apps/web/modules/ee` under commercial terms -> tag  AGPL core (`6.3` release line Dec 23 active); self-host internal feedback surveys cleanly. Global, production, restricted, self-hostable.
 > Scheduling & other vendor-pivot warnings (untagged): Cal.com's former `calcom/cal.com` repo now redirects to [`calcom/cal.diy`](https://github.com/calcom/cal.diy) (MIT code, but upstream README explicitly warns it is "strictly recommended for personal, non-production use" and steers commercial/enterprise deployments to paid Cal.com) — do not treat it as a supported enterprise scheduling backend without vendor contract or heavy in-house ownership.
+
+## Frontend Engineering, UI Primitives and Design Taste
+
+> Adoption logic: frontend is where AI capability becomes visible to employees and customers — and where teams waste the most money chasing slogans. Four durable CAIO rules govern this layer:
+> 1. Start from the business workflow and rendering needs, not a framework religion. React/Next and Vue/Nuxt are both mature; what matters in 2026–2027 is per-route hybrid rendering (SSG for docs/marketing, SSR/PPR for personalized portals, SPA-like interactivity where stateful, and streaming rendering for AI token/tool streams) rather than "all CSR" or "all SSR".
+> 2. Headless primitives ≠ universal replacement for component suites. Headless libraries (Base UI, Radix, React Aria, Reka UI, Ark UI) own interaction state and accessibility while you own styling. Copy-in component distributions (`shadcn/ui`) sit on top of them. For comboboxes, menus, dialogs and popovers headless wins; for Excel-grade grids, complex date ranges and dense ERP forms, an Ant Design / Element Plus / MUI-style batteries-included screen often ships faster and with lower maintenance cost. Mix deliberately per screen type, and decide explicitly who owns upgrades (copied source in your repo vs versioned package dependency).
+> 3. "Design taste" for coding agents is an engineered input + verification loop, not magic words. Standardize brand tokens (`DTCG` / CSS variables) + `DESIGN.md` + component primitives, give the agent a taste/critique skill pack, then verify with browser screenshots (Playwright) and automated accessibility checks (axe-core). Skill packs are executable prompt/script supply chain — vendor and pin them internally per §12 skill security.
+> 4. AI frontend's real hard problem is the interaction contract with models. Streaming tokens, partial tool calls, human-in-the-loop approvals, session cancellation and optimistic UI state — never expose model API keys in the browser (go through §06 gateway/backend routes), sanitize model-generated HTML (`DOMPurify`), and patch server framework/RSC dependencies continuously.
+> 🧱 Scenario-based reference stacks · 按业务场景的起步组合
+> Server framework security is a runtime patching problem (React2Shell lesson)： 2025-12 披露的 React Server Components 预认证远程代码执行漏洞 [CVE-2025-55182](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)及 Next.js 对应集成漏洞 [CVE-2025-66478 / GHSA-9qr9-h5gf-34mp](https://github.com/vercel/next.js/security/advisories/GHSA-9qr9-h5gf-34mp) 直接影响所有使用 App Router/RSC 的 Next.js 服务。教训：React Server Components 不只是前端打包代码，而是跑在服务器上的攻击面。生产要求：① 锁定 Next.js/React 在官方已修复版本以上并订阅 [Next.js 安全公告](https://github.com/vercel/next.js/security/advisories)，遇安全公告按小时/天级而非季度升级；② 持续用 OSV-Scanner / Trivy（§12）扫 `package-lock/pnpm-lock`；③ 所有 Server Actions / 接口入口都要做服务端鉴权与输入校验，不能靠前端隐藏按钮；④ 不要为一劳永逸而"永远钉死旧版本"。
+
+### Design taste, `DESIGN.md` & agent design skills
+- [DESIGN.md (Google Stitch spec)](https://github.com/google-labs-code/design.md) - Google Stitch 开源的 `DESIGN.md` 规范与参考 CLI/linter——用 YAML frontmatter 存结构化设计 token+ Markdown 正文写品牌意图、组件风格与设计禁忌，给编码 Agent 一个和 `AGENTS.md` 配套的风格锚点。 官方规范目前明确标 alpha，字段可能变动 —— 适合在试点项目提交一份受 Git 版本控制的 `DESIGN.md` 并钉死 linter 版本，暂不要写深度绑定某版解析器的定制代码。 Global, pilot, permissive, self-hostable.
+- [Taste Skill](https://github.com/Leonxlnx/taste-skill) - 你提到的热门审美技能包：MIT——为编码 Agent 提供艺术方向（art direction）、排版/布局审美指导与参考图/浏览器检查流程，也附带文案写作技能包；跨主流编码 Agent 工具分发。 它属于规则与流程技能包：项目内自带的部分字体与图库素材在 README 中单独列了各自字体/图片许可，商用分发模板前核查素材授权；内部 vendor 时钉死版本/commit 并人工审查 `SKILL.md` 指令。 Global, pilot, permissive.
+- [Impeccable](https://github.com/pbakaus/impeccable) - Apache-2.0 设计词汇与 Agent 设计工作流——比普通"提示词审美"更进一步的是把做完之后的挑刺（critique）与合规审查（audit）做成固定命令；`engine-v0.1` 工具版本迭代极快，钉住版本做团队内测，把审查结果回流到组件规范中。 Global, pilot, permissive, self-hostable.
+- [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) - MIT 技能包，内置可搜索的 UI 风格/配色/字体与推理规则数据集——适合做快速原型时的风格候选与配色约束参考；注意它的检索脚本会在 Agent 会话内执行本地 Python 代码，vendor 后应代码审阅并固定脚本哈希。 Global, pilot, permissive.
+- [Anthropic `frontend-design` skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design) - Anthropic 官方技能库中的前端审美 Skill：强调像设计工作室主理人一样做独特的视觉识别、字体排印与非模板化选择，避免千篇一律的"AI 默认蓝紫卡片风"。该子目录内 `LICENSE.txt` 已核实为 Apache-2.0；作为内部设计基线技能 vendor 很合适。 Global, pilot, permissive.
+- [Vercel `agent-skills`](https://github.com/vercel-labs/agent-skills) - Vercel 官方工程与前端技能集：`web-design-guidelines`、`react-best-practices`和 `composition-patterns`——适合作为代码审查型 Skill 放在 CI/PR 环节。README 的 License 段声明 MIT，但仓库根目录没有独立 `LICENSE` 文件：内部复制分发时请自行附带该 MIT 声明文本。 Global, pilot, permissive.
+> Skill & brand guardrails · 审美技能包的三条底线： ① 技能会驱动 Agent 执行 Bash/浏览器操作 —— 只从内部白名单技能仓分发固定哈希的版本（§09 SkillHub、§12 SkillSpector），禁止全员在线拉最新；② 风格参考 ≠ 商标授权 —— 像 `DESIGN.md` 社区样例合集里仿照知名品牌的设计语言，内部做竞品研究可以，对外产品直接照搬他人 Logo/字体/商标视觉识别有侵权风险；③ 统一规范优先级：企业 token 与组件库代码 > `DESIGN.md` > 审美 Skill —— Skill 不许覆盖对比度、字号和表单可访问性底线。
+> Design spec & example references (untagged): W3C 设计 token 标准社区组规范仓库 [design-tokens/community-group](https://github.com/design-tokens/community-group)；社区收集的大量品牌风格 `DESIGN.md` 样例 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)。注意：网上流传的部分"AI 技能榜单星数"极高且上涨极快，本模块按实际文件许可 + 自带资产条款 + 可执行脚本风险评级，不按星数评级。
+
+### Meta-frameworks & hybrid rendering
+- [Next.js](https://github.com/vercel/next.js) - React 元框架主流默认——适合 AI 对话/Agent 工作台、需要流式服务端渲染与复杂数据交互的企业产品；`next build` 自托管 Node standalone 模式可部署在内网 Docker/K8s，不必绑定 Vercel 云平台。生产务必执行上方 React2Shell 安全补丁纪律。 Global, production, permissive, self-hostable.
+- [Nuxt](https://github.com/nuxt/nuxt) - Vue 全栈元框架——支持官方文档明确的 routeRules 按路由混合渲染，团队偏 Java/后端或前端人手精简时上手和交付速度很好；官方文档 [Hybrid rendering](https://nuxt.com/docs/guide/concepts/rendering)。 Global, production, permissive, self-hostable.
+- [SvelteKit](https://github.com/sveltejs/kit) - MIT Svelte 元框架——小团队做轻量高性能内部工具或嵌入式管理界面时客户端运行时开销小；选型约束是企业内是否已有 Svelte 人才储备。 Global, production, permissive, self-hostable.
+- [Astro](https://github.com/withastro/astro) - MIT 内容驱动网站框架——企业官网、文档中心、医学科普门户、产品营销页首选之一，比把整站做成 Next/Nuxt SPA 首屏更轻；高度状态化的后台工作台不是它的主场。 Global, production, permissive, self-hostable.
+- [React Router](https://github.com/remix-run/react-router) - React 路由与框架标准——SPA 模式用于纯前端中后台/网关后微前端子应用，framework 模式提供 SSR/路由加载数据能力；老 Remix 用户注意当前演进主线在 React Router，需阅读官方升级说明区分版本代际。 Global, production, permissive, self-hostable.
+- [Remix](https://github.com/remix-run/remix) - 当前 `remix-run/remix` 仓库是 `remix@3.x` 线（`remix@3.5.0` Dec 16，MIT），与 React Router v8 框架模式已分化，是全新的 TypeScript 全栈框架探索 —— 适合技术预研观察（），不建议未经过团队评估就替代现有 React Router/Next 生产栈。 Global, watch, permissive.
+- [TanStack Router](https://github.com/TanStack/router) - 类型安全优先的 React 路由/客户端与服务端工具集——对 URL 状态要求极高的数据密集型 React 应用非常好用；全栈框架部分仍在快速演进，生产优先用于路由层。 Global, pilot, permissive.
+
+### Build toolchain, monorepos & offline packages
+- [Vite](https://github.com/vitejs/vite) - MIT 构建工具新默认——Vite 8 官方确认已把原先开发用 esbuild + 生产用 Rollup 的双打包器统一为单一 Rust 打包器 Rolldown，并有官方插件检索站 `registry.vite.dev`。绿地 SPA、组件库与 Vue/React 中后台构建首选；存量自定义 Rollup 插件升级大版本前在测试分支跑完整构建回归。 Global, production, permissive.
+- [Rolldown](https://github.com/rolldown/rolldown) - (— VoidZero) MIT Rust 打包器，兼容 Rollup 插件 API 并配套 Rust Oxc 解析/转换链 —— 是 Vite 8 的底层统一打包器；需要脱离 Vite 直接封装组件库构建管线时也可直接使用。 Global, production, permissive.
+- [Rspack](https://github.com/web-infra-dev/rspack) - (— ByteDance) MIT Rust 高性能打包器——适合已有大量 Webpack loader/plugin 配置、微前端 Module Federation 或大型复杂单体前端的企业做平滑提速迁移，不用推倒重写插件配置。 China-led, production, permissive, self-hostable.
+- [Rsbuild](https://github.com/web-infra-dev/rsbuild) - MIT 基于 Rspack 的上层构建工具（`v2.4` line Dec 2026，active Jan 1）——比手写底层 Rspack/Webpack 配置省心，提供开箱路由/静态资源/多页应用与模块联邦集成；适合走 ByteDance/Rs 系工程链的团队替代自维护 Webpack 配置。 China-led, production, permissive, self-hostable.
+- [SWC](https://github.com/swc-project/swc) - Apache-2.0 Rust Web 编译平台——需要高速 TS 转译 CLI 或嵌入 Node/Rust 工具链时使用；多数业务团队经由 Vite/Next 间接使用即可，不必单配底层编译参数。 Global, production, permissive.
+- [Oxc](https://github.com/oxc-project/oxc) - MIT Rust 前端工具链集合——在大型 monorepo 中把 ESLint 全量规则跑不动的问题换成增量 Rust lint是 2026 年性价比很高的工程化收敛。 Global, production, permissive.
+- [Webpack](https://github.com/webpack/webpack) - 仍在积极维护（`v5.114.5` Dec 29，active Jan 1，MIT）——用来校准一句流行误传"Webpack 时代已经结束"：绿地项目大多直接选 Vite 8 或 Rsbuild，但存量巨型前端和依赖 Webpack Module Federation 生态的旧系统仍大量运行 Webpack 5，它有维护版本和安全修复，属于"维护存量"而非"凭空消亡"。 Global, production, permissive.
+- [Turborepo](https://github.com/vercel/turborepo) - MIT Monorepo 任务编排与缓存系统（`v2.11` line Dec 31）——适合多前端应用 + 共享组件包的设计系统仓库：只构建变更包、远程缓存产物；注意它是任务编排器，不是微前端运行时。 Global, production, permissive, self-hostable.
+- [Nx](https://github.com/nrwl/nx) - MIT Monorepo 平台——比 Turborepo 内置更多代码生成与边界规则；商业 Nx Cloud 属可选服务，本地离线构建不需要它。 Global, production, permissive, self-hostable.
+- [Bun](https://github.com/oven-sh/bun) - 高速 JS 运行时/包管理器/测试运行器（`bun-v1.5` line）—— 许可证不是纯 MIT：`LICENSE.md` 写明 Bun 自身 MIT，但静态链接了 LGPL-2 的 JavaScriptCore/WebKit 并列出 LGPL 静态链接再链接义务 -> 标 。内部开发构建/测试提速好用；把编译后的 Bun 二进制对外分发或嵌入商业产品前务必让法务评审 LGPL 静态链接条款。 Global, pilot, conditional, self-hostable, caveat-review-required.
+- [Verdaccio](https://github.com/verdaccio/verdaccio) - MIT 轻量私有 npm 代理与私有包注册中心——气隙/内网前端工程必备底座：在连网 staging 主机缓存 npm 包与 tarball 哈希，把内部设计系统包/组件库发布到内网 Verdaccio，CI 只从内网源拉依赖。 Global, production, permissive, self-hostable.
+
+### CSS & icons
+- [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) - MIT 实用优先 CSS 框架——v4 起采用 CSS-first 配置和更快的底层引擎，也是 `shadcn/ui` / `Nuxt UI` / `HeroUI` 等的事实样式底座。注意边界：Tailwind CSS 框架本身是 MIT，官方 Tailwind Plus/UI 成品组件包是付费商业产品，不要把付费组件包当免费开源组件库预期。 Global, production, permissive.
+- [Lucide](https://github.com/lucide-icons/lucide) - ISC 许可证开源图标库——纯 SVG 组件多框架分发，内网部署零外链 CDN 请求，满足数据不出域与 CSP 安全策略。 Global, production, permissive.
+
+### Headless primitives
+- [Base UI](https://github.com/mui/base-ui) - MIT 无样式可访问 React 原语（`v1.10.0` Dec 18 stable 1.x release line，active Jan 1）——MUI 团队打造、且官方资料指出由 Radix 原班核心成员参与的新一代原语；Combobox、多选、Menu、Dialog 等复杂交互 API 比老一代更清晰。它在 2026-07-02 起成为 `shadcn/ui` 新建项目的默认底座，应用面广、维护活跃 —— 新 React 项目选 headless 原语优先评估它。 Global, production, permissive.
+- [Radix Primitives](https://github.com/radix-ui/primitives) - MIT 经典无样式 React 原语——焦点管理、键盘导航与无障碍属性成熟，存量 shadcn/Radix 应用庞大；新起项目可以在 CLI 里显式选择 Radix，但要知道 shadcn 官方新项目默认已切向 Base UI。 Global, production, permissive.
+- [React Aria / React Spectrum](https://github.com/adobe/react-spectrum) - Adobe 的 Apache-2.0 组件库集合——在复杂键盘导航、屏幕阅读器兼容、DatePicker/Calendar/RangeCalendar、国际 locale 与可访问性要求高的企业/医疗/公共部门应用中专业度极高。 Global, production, permissive, self-hostable.
+- [Reka UI](https://github.com/unovue/reka-ui) - MIT Vue 无样式原语库——Vue 3 团队想用 Tailwind 自建设计系统时的首选 headless 底座。 Global, production, permissive.
+- [Ark UI](https://github.com/chakra-ui/ark) - MIT 无样式可访问组件——同一交互逻辑跨框架共享的设计思路适合同时维护 React 与 Vue 技术栈的大型集团统一交互规范；封装层较新，固定 major 版本试点。 Global, pilot, permissive.
+- [Zag.js](https://github.com/chakra-ui/zag) - MIT 框架无关的组件交互状态机库——给自研设计系统团队做底层交互内核比手写一堆 `useEffect` 可靠得多；普通业务团队用封装好的 Ark UI 即可，不必直接写状态机。 Global, production, permissive.
+- [Headless UI](https://github.com/tailwindlabs/headlessui) - Tailwind 团队的 React/Vue 无样式可访问组件（MIT）—— 维护活跃度已明显放缓：默认分支最后提交为 2026-04-13，因此从常见的" 生产首选"降为  Watch：存量项目继续用没问题，新项目优先对比 Base UI / Reka UI 的维护节奏。 Global, watch, permissive.
+- [bits-ui](https://github.com/huntabyte/bits-ui) - MIT Svelte无样式组件库——SvelteKit 项目构建自研 Tailwind 组件时的主力 headless 选项。 Global, pilot, permissive.
+> React headless ecosystem 备查： [Ariakit](https://github.com/ariakit/ariakit)代码质量与口碑不错，但本次核验在仓库根目录未找到独立 LICENSE 文件，且 `packages/ariakit/package.json` 的 `license` 字段为空 —— 按本清单收录规则不放带标签推荐位；若团队已在使用，请在内部 SBOM 中向上游确认所用具体发布包的许可条款后再继续分发。
+
+### Copy-in & batteries-included UI libraries
+> 一句话取舍：`shadcn/ui` 解决"界面源码完全属于我、样式随改随创"的问题；`Ant Design / Element Plus` 解决"复杂表单表格下周就要上线、别让我自己造日期控件和数据网格"的问题。同一家公司最常见的健康架构是：对外产品/AI 工作台用 copy-in + headless 自绘，内部重型后台页用 AntD/Element Plus —— 通过统一设计 token把两套视觉语言拉齐，而不是强求全公司只允许一种组件库。
+- [shadcn/ui](https://github.com/shadcn-ui/ui) - MIT，Tailwind + 原语组合的可复制组件注册中心，源码通过 CLI 写入你的 `@/components/ui` 完全可控 —— 2026 年 React + AI 编程起新项目的默认起点。 重要更新：新建项目默认底座已从 Radix 切换为 Base UI，Radix 仍完整支持。采购/架构注意两点：① 复制进仓库的代码归你维护，上游修 bug 不会自动 `npm update` 进来，要有团队定期同步或改造归属规则；② 它不包含开箱即用的重型 DataGrid/复杂日期区间选择器 —— 表格配 TanStack Table，极复杂企业表单/网格页混用 AntD 或付费表格方案。 Global, production, permissive, self-hostable.
+- [Ant Design](https://github.com/ant-design/ant-design) - 企业级 React UI 设计体系——表单校验、复杂表格、级联/树选择、反馈提示等中后台组件完整度极高，国内 React 中后台事实标准之一；缺点是设计倾向强、默认包体较重、改出高度差异化品牌视觉比 copy-in 费劲 —— 适合重业务逻辑后台，不适合强品牌定制的 C 端门面首页。 China-led, production, permissive, self-hostable.
+- [Element Plus](https://github.com/element-plus/element-plus) - Vue 3 最主流的企业中后台组件库——表单、表格、弹窗、日期和上传控件生态最齐全、中文资料与社区案例最多；团队偏 Java 后端 + Vue 外包/自研 CRUD 系统时的稳妥默认。 China-led, production, permissive, self-hostable.
+- [Naive UI](https://github.com/tusen-ai/naive-ui) - Vue 3 + TypeScript 体验出色的组件库。注：默认分支最后提交为 2026-11-14—— TS 类型推导和主题定制很优雅，适合重代码类型安全的 Vue 团队；选型时把维护节奏纳入团队评估。 China-led, production, permissive.
+- [Arco Design Vue](https://github.com/arco-design/arco-design-vue) - 字节 Arco 体系的 Vue 3 企业组件库——主题配置能力强、视觉风格现代，配套字节系工程链（Rsbuild/Rspack）顺畅；React 团队对应下面独立的 React 版仓库。 China-led, production, permissive.
+- [Arco Design (React)](https://github.com/arco-design/arco-design) - 字节 Arco 的 React 组件库——作为 Ant Design 之外的国内企业级 React 备选，主题和设计资产生态完整；注意与 `Arco Design Vue` 是分开独立维护的两个仓库。 China-led, production, permissive.
+- [Semi Design](https://github.com/DouyinFE/semi-design) - 字节抖音体系 React 设计系统——组件丰富、设计变量定制灵活，适合需要现代视觉质感的企业 React 应用；同样注意从官方发布渠道确认稳定构建产物版本。 China-led, production, permissive, self-hostable.
+- [Material UI (MUI Core)](https://github.com/mui/material-ui) - Google Material Design 的 React 实现——组件数量多、设计规范与国际化/无障碍文档完整，适合面向国际市场的 SaaS/企业产品与已有 Material 风格的应用； 高级 DataGrid / Pro 组件不在此 MIT 核心里，见下面的 MUI X 许可边界。 Global, production, permissive, self-hostable.
+- [MUI X](https://github.com/mui/mui-x) - React 高级数据组件套件—— 同仓混合许可证，极易踩预算坑：本次直接核读了子包 LICENSE，`packages/x-data-grid/LICENSE` 是 MIT，但 `packages/x-data-grid-pro/LICENSE` 是 Commercial License。分组行、聚合、Excel 导出等高级网格能力在 Pro/Premium 付费层 —— 因此标 。财务/供应链报表界面若重度依赖高级网格，先按所需功能列报价，或用下方 MIT 的 TanStack Table 自绘网格。 Global, production, conditional, self-hostable, caveat-review-required.
+- [TanStack Table](https://github.com/TanStack/table) - MIT headless 表格/数据网格逻辑库——不输出固定 DOM/CSS，与 `shadcn/ui` + Tailwind 搭配可自研企业数据网格，规避 MUI X Pro 的按席位商业许可；代价是复杂单元格编辑、拖拽列宽、Excel 级交互需要自己的前端工程投入。 Global, production, permissive.
+- [TanStack Virtual](https://github.com/TanStack/virtual) - MIT 虚拟列表核心库 —— 渲染长对话流、成千上万行工具调用日志或大表格行时只挂载可视窗口 DOM，避免 AI 流式长会话把浏览器主线程卡死。 Global, production, permissive.
+- [Mantine](https://github.com/mantinedev/mantine) - MIT 全功能 React 组件库与 hooks 集合——风格现代、开发体验顺、内置 hooks很全，介于"全套成品组件"与"轻定制"之间的均衡选择，适合内部 SaaS 与 AI 工具快速交付。 Global, production, permissive.
+- [Chakra UI](https://github.com/chakra-ui/chakra-ui) - MIT token 驱动的 React 组件系统，强调 props 组合样式与主题定制 —— 适合设计团队希望用设计 token 统一约束、又希望组件开箱可组合的 React 项目。 Global, production, permissive.
+- [HeroUI](https://github.com/heroui-inc/heroui) - Apache-2.0 现代 React UI 组件库（`v3.2` line，active Dec 2026）——默认视觉精致、基于 Tailwind 且强调可访问交互，适合对外客户门户、AI 应用界面和不想从 `shadcn/ui` 裸源码开始调样式的团队。 Global, production, permissive.
+- [Nuxt UI](https://github.com/nuxt/ui) - MIT Vue/Nuxt 官方生态 UI 库——与 Nuxt 4 集成顺滑、组件比纯 headless 开箱即用度高 —— Vue/Nuxt 团队想要"开箱组件多 + Tailwind 好改主题"时的官方路线选择。 Global, production, permissive.
+- [shadcn-vue](https://github.com/unovue/shadcn-vue) - MIT `shadcn/ui` 的 Vue 移植版——Vue 3 + Tailwind 项目想要 shadcn 式"源码复制进项目"模式的对应选择；维护在社区 `unovue` 组织，与上方 React 官方 `shadcn/ui` 的升级节奏不同步，升级需各自评估。 Global, production, permissive.
+> PrimeVue / PrimeReact 许可与归属变动警告： 旧仓库 [PrimeVue](https://github.com/primefaces/primevue)和 [PrimeReact](https://github.com/primefaces/primereact) README 顶部均已挂上官方警告："本仓库不再处于积极开发状态，仅接收安全修复，Issues 只读"；已发布的旧 MIT 版本永久保持 MIT 且官方继续提供安全补丁，但后续主力开发已迁往新的统一许可体系 [PrimeUI / PrimeUI PRO](https://primeui.dev/nextchapter)。因此不把旧仓按"持续增量开发的免费 MIT 组件库"放进 ` ` 推荐：存量用户继续吃旧 MIT 线的安全补丁即可；新企业项目若看重纯 OSI 开源路线图，优先上面 AntD / Element Plus / MUI Core / shadcn / Mantine 等许可与开发归属清晰的选项。
+
+### Micro-frontends & module federation
+> CAIO 什么时候批准微前端？ 满足"多个团队+ 不同发布节奏/独立上线需求 + 明确的业务域边界"才用。小团队单应用拆微前端只会凭空多出跨应用状态同步、样式隔离、公共依赖版本冲突和本地联调复杂度。先定功能域与模块边界，确需独立部署再选集成机制：构建期模块共享用 Module Federation，异构遗留子系统运行时整合才考虑 `qiankun` 类沙箱框架。你贴的参考个人博客中把"5 人并行就优先微前端"写得很绝对 —— 实际我们修订为"优先做功能域模块拆分，只有在需要独立发布时才升级为微前端运行时"。
+- [Module Federation Core](https://github.com/module-federation/core) - 官方 Module Federation 2.x 实现与运行时（MIT，`v2.9` line，active Dec 2026）——解决跨构建器模块共享、依赖单例（shared singletons）、类型提示与运行时插件治理；大型多团队前端做模块联邦时优先基于官方 2.x 运行时协议而非过时的自研拼接。 Global, production, permissive, self-hostable.
+- [@module-federation/vite](https://github.com/module-federation/vite) - 面向 Vite 的 Module Federation 插件包——让 Vite 应用参与模块联邦。生产验证重点：① Vite 8 切到 Rolldown 后必须用你们锁定的 Vite 8.x 小版本做构建与加载实测；② `react` / `react-dom` 必须配置为 singleton 共享并严格对齐版本。 Global, pilot, permissive, self-hostable.
+- [vite-plugin-federation](https://github.com/originjs/vite-plugin-federation) - Vite/Rollup 社区 Module Federation 插件（active Dec 2026）——许可证经核原文为 木兰宽松许可证第 2 版，不是 GitHub 猜不出的普通 MIT；对信创/国内开源许可兼容性友好的场景可纳入候选，与上方官方插件评估其一并做版本兼容测试。 Global, pilot, permissive.
+- [qiankun](https://github.com/umijs/qiankun) - 微前端框架——基于主应用 HTML Entry 加载与 JS 沙箱隔离编排多个独立构建的子应用，适合把多个不同年代、不同技术栈（Vue2/Vue3/React）的存量内部系统拼进统一门户；注意沙箱与样式隔离不是绝对安全边界。 China-led, production, permissive, self-hostable.
+- [Garfish](https://github.com/web-infra-dev/garfish) - 字节系微前端框架——字节生态微前端治理方案；注意主分支最后提交为 2026-08-04，更适合已有 Garfish 体系存量继续维护，新立项优先评估 Module Federation 或 qiankun。 China-led, pilot, permissive, self-hostable.
+> Micro-frontend maintenance watch (untagged — 存量可用、新项目慎入): [single-spa](https://github.com/single-spa/single-spa)默认分支最后提交已停在 2025-06-19，新组合不建议从它起步；京东 [micro-app](https://github.com/jd-opensource/micro-app)活跃但最新标签仍是 `v1.0.0-rc.33` 候选版序列，引入前固定经过验证的具体 RC 版本。所有微前端项目的安全基线：子应用独立构建仍要独立过漏洞扫描，因为任一子应用 XSS 都会污染主门户会话。
+
+### AI-native UI & streaming interaction
+> 参考协议分工：MCP 负责 Agent 调外部工具；A2A 负责 Agent 与 Agent 协作；AG-UI / 流式事件协议 负责 Agent 把思考过程、工具调用、中间状态和待审批动作实时推给用户界面。前端把这三者混成一个自研 WebSocket 协议，后期接不同后端 Agent 框架时就会反复重写 UI。
+- [Vercel AI SDK](https://github.com/vercel/ai) - TypeScript AI 应用工具包——构建流式聊天、部分 JSON 对象流式渲染和工具调用确认 UI 的默认开源库。企业接入铁律：浏览器端只调自己后端的 API 路由，模型厂商 API key 永远留在服务端；后端模型路由指向内部 vLLM/Ollama 兼容端点或企业采购的模型服务，前端无需感知具体供应商。 Global, production, permissive, self-hostable.
+- [AG-UI (Agent-User Interaction Protocol)](https://github.com/ag-ui-protocol/ag-ui) - MIT 开放的 Agent-to-User 事件交互协议——用标准化事件流把后端 Agent 运行时的 token 消息、工具调用生命周期、共享状态同步、生成式 UI 指令和人工中断/审批（human-in-the-loop）传给前端 —— 避免每换一个后端 Agent 框架就重写一套聊天状态协议；标  因为协议与对接包在 2026 年仍高速演进，需前后端锁定兼容版本。 Global, pilot, permissive, self-hostable.
+- [CopilotKit](https://github.com/CopilotKit/CopilotKit) - MIT 应用内 Copilot 与生成式 UI 前端栈——把 AI 助手直接嵌入现有业务页面，让模型读取受控的应用上下文并在页面里渲染可操作组件卡片 —— 适合给存量业务系统"加一层 AI 操作助手"而不是另开一个独立聊天网站。务必让其在 UI 内提出的敏感操作走显式审批按钮和后端权限校验。 Global, pilot, permissive, self-hostable.
+- [assistant-ui](https://github.com/assistant-ui/assistant-ui) - MIT TypeScript/React AI 聊天界面组件库（active Jan 1）——与 `shadcn/ui` 风格契合的可组合消息线程、流式状态、分支重生成、附件和工具调用展示原语 —— 不想从零手写消息列表状态机、又希望界面源码可改的团队很实用；与企业自研后端配合时写好流协议适配层。 Global, pilot, permissive.
+- [Streamdown](https://github.com/vercel/streamdown) - Vercel 面向 LLM token 流式输出设计的 Markdown 渲染器——解决模型逐字吐出内容时 Markdown 代码围栏/表格尚未闭合导致的闪烁和排版乱跳，作为 `react-markdown` 的流式替代场景使用；生产静态安全笔记仍需配合 DOMPurify 处理富文本/SVG。 Global, pilot, permissive.
+- [DOMPurify](https://github.com/cure53/DOMPurify) - Apache-2.0 XSS 消毒库——所有渲染模型生成 HTML、富文本或 SVG 的前端组件都必须在 DOM 挂载前过 DOMPurify。LLM 输出是不可信输入：攻击者在文档/RAG 语料里埋提示注入让模型输出恶意 `<img onerror>` / 恶意链接，一旦原样 `dangerouslySetInnerHTML` 渲染就会窃取用户会话和内网 Token。 Global, production, permissive, self-hostable.
+- [Shiki](https://github.com/shikijs/shiki) - MIT 基于 TextMate 文法的高质量语法高亮器——用于 AI 代码助手/IDE 界面中代码块高亮；流式场景只在完整代码块或节流后高亮，避免每个 token 重跑全量文法解析卡 UI 线程。 Global, production, permissive.
+- [TanStack Query](https://github.com/TanStack/query) - MIT 服务端状态管理库 —— 负责 AI 任务的请求缓存、取消（abort）、重试、乐观更新和后台轮询。架构分工建议：把"单次运行任务/资源状态"放 TanStack Query，把"逐 token 高频 delta"放在局部流缓冲或 `requestAnimationFrame` 节流渲染，别每来一个 token 就更新全局 store 触发整棵组件树重渲染。 Global, production, permissive.
+
+### Design tokens, component workshop & verification
+- [Style Dictionary](https://github.com/style-dictionary/style-dictionary) - Apache-2.0 跨平台设计令牌（Design Token）构建系统——一份 JSON token 源文件自动编译成 CSS 变量、Tailwind 主题配置、TypeScript 常量以及 iOS/Android 原生常量 —— 让 Web 组件库、移动端、Figma 导出值共用同一套真源，AI 改主题只改 token 不改散落各处的颜色值。 Global, production, permissive.
+- [Storybook](https://github.com/storybookjs/storybook) - MIT 组件开发与文档工坊——把每个按钮、弹窗、空状态、错误态、加载骨架屏做成独立可点开的 Story —— 用于企业自研组件目录验收和 `DESIGN.md`/Skill 产出后的组件级走查，不用每次启动整套带权限的业务系统。 Global, production, permissive, self-hostable.
+- [Playwright](https://github.com/microsoft/playwright) - Apache-2.0 跨浏览器 E2E 与截图测试框架（`v1.66` line Dec 18）——审美 Skill 闭环里不可替代的"眼睛"：Agent 改完页面后自动在桌面/移动端宽度截图，让视觉模型审查布局溢出/对齐/配色问题，再把关键页面纳入视觉快照回归测试。 Global, production, permissive, self-hostable.
+- [axe-core](https://github.com/dequelabs/axe-core) - MPL-2.0 自动化 Web 无障碍测试引擎——嵌入 Storybook 测试或 Playwright CI 自动检查对比度不足、按钮无文本标签、表单控件无 label、键盘焦点缺失等问题。医疗、金融、政务或出海面向公共部门的应用，WCAG 无障碍合规往往比"看起来炫"更硬。 Global, production, conditional, self-hostable.
+> 与清单其他层联动： 页面里直接对话的后端编排看 §08 LangGraph / Microsoft Agent Framework，Agent 工具接入看 §09 MCP，模型入口与限流审计统一走 §06 Gateway，上线前模型与界面红队测试看 §11 promptfoo 与 §12 AI 安全，代码评审和技能包看 §14。前端选型配套的数据分级、补丁与退出条件已整理进 [前端引入卡](docs/adoption-cards/08-frontend-and-ai-ui.md)。
 
 ## Contributing
 
