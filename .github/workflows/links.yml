@@ -3,11 +3,11 @@ name: links
 on:
   push:
     branches: [main]
-    paths: ["**/*.md", "lychee.toml", ".github/workflows/links.yml"]
+    paths: ["**/*.md", "lychee.toml", "scripts/audit.py", ".github/workflows/links.yml"]
   pull_request:
-    paths: ["**/*.md"]
+    paths: ["**/*.md", "scripts/audit.py"]
   schedule:
-    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC — catch link rot
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC — catch link rot and archived repos
   workflow_dispatch:
 
 permissions:
@@ -26,3 +26,16 @@ jobs:
           fail: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Archived repos still return HTTP 200, so lychee alone cannot catch them.
+  # Audits canonical README.md (keeps GITHUB_TOKEN API calls well under the 1,000/h limit).
+  repo-health-audit:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Audit README links and archived/discontinued repos
+        run: python3 scripts/audit.py README.md
