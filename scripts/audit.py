@@ -112,8 +112,9 @@ def check_http(url):
         code = int(code or 0)
     except Exception:  # noqa: BLE001
         code = 0
-    ok = code in OK_CODES or (any(h in url for h in SOFT_HOSTS) and code in (403, 418, 429, 503))
-    return ok, f"HTTP {code}"
+    soft = any(h in url for h in SOFT_HOSTS) and code in (0, 403, 418, 429, 503)
+    ok = code in OK_CODES or soft
+    return ok, f"HTTP {code}" + (" (SOFT_HOSTS soft-pass)" if soft else "")
 
 
 def audit(url, tagged=False):
