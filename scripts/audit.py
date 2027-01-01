@@ -121,6 +121,12 @@ def audit(url, tagged=False):
     if gh:
         owner, repo = gh
         ok, info = check_repo(owner, repo, tagged) if repo else check_user(owner)
+        if not ok:
+            low = info.lower()
+            if any(k in low for k in ("ip allow list", "saml", "permission", "rate limit", "timeout", "timed out")):
+                h_ok, h_info = check_http(url)
+                if h_ok:
+                    return url, True, f"{h_info} (API restricted/timeout -> HTTP fallback OK)"
     else:
         ok, info = check_http(url)
     return url, ok, info
