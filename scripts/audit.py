@@ -14,6 +14,7 @@ archived/discontinued repository. Untagged Sunset / migration-only notes may sti
 link archived repos on purpose. The stars/license columns let a maintainer cross-check
 the 🟢/🟡/🔴 tag — always read the full LICENSE file for open-core or custom weights.
 """
+import datetime as dt
 import json
 import re
 import subprocess
@@ -60,6 +61,15 @@ def tagged_urls(text):
     return out
 
 
+def star_urls(text):
+    out = set()
+    for line in text.splitlines():
+        if "⭐" in line and any(tag in line for tag in ("🟢", "🟡", "🔴")):
+            for url in re.findall(r"\]\((https?://[^)\s]+)\)", line):
+                out.add(url.rstrip("/"))
+    return out
+
+
 def gh_match(url):
     m = re.match(r"https?://github\.com/([^/]+)(?:/([^/#?]+))?$", url)
     if not m:
@@ -67,7 +77,7 @@ def gh_match(url):
     return m.group(1), m.group(2)
 
 
-def check_repo(owner, repo, tagged=False):
+def check_repo(owner, repo, tagged=False, starred=False):
     try:
         p = subprocess.run(
             ["gh", "api", f"repos/{owner}/{repo}"],
@@ -80,13 +90,22 @@ def check_repo(owner, repo, tagged=False):
             lic = (data.get("license") or {}).get("spdx_id") or "NONE"
             archived = bool(data.get("archived"))
             full = data["full_name"].lower()
+            requested = f"{owner}/{repo}".lower()
             info = f"⭐{data.get('stargazers_count', 0):>6}  {lic}"
+            if full != requested:
+                info += f"  RENAMED->{data['full_name']}"
             if archived:
                 info += "  ARCHIVED"
             if tagged and archived:
                 return False, info + " on tagged line"
             if tagged and full in KNOWN_UNMAINTAINED:
                 return False, info + f" ({KNOWN_UNMAINTAINED[full]})"
+            pushed = data.get("pushed_at")
+            if starred and pushed:
+                pushed_dt = dt.datetime.fromisoformat(pushed.replace("Z", "+00:00"))
+                age_days = (dt.datetime.now(dt.timezone.utc) - pushed_dt).days
+                if age_days > 180:
+                    return False, info + f"  STALE-{age_days}d on ⭐ line"
             return True, info
         return False, data.get("message", "not found")
     except Exception as e:  # noqa: BLE001
@@ -117,11 +136,11 @@ def check_http(url):
     return ok, f"HTTP {code}" + (" (SOFT_HOSTS soft-pass)" if soft else "")
 
 
-def audit(url, tagged=False):
+def audit(url, tagged=False, starred=False):
     gh = gh_match(url)
     if gh:
         owner, repo = gh
-        ok, info = check_repo(owner, repo, tagged) if repo else check_user(owner)
+        ok, info = check_repo(owner, repo, tagged, starred) if repo else check_user(owner)
         if not ok:
             low = info.lower()
             if any(k in low for k in ("ip allow list", "saml", "permission", "rate limit", "timeout", "timed out")):
@@ -138,12 +157,13 @@ def main():
         text = f.read()
     urls = links(text)
     tagged = tagged_urls(text)
+    starred = star_urls(text)
     print(f"Auditing {len(urls)} unique links in {README}\n")
     with ThreadPoolExecutor(max_workers=12) as ex:
-        results = list(ex.map(lambda u: audit(u, u in tagged), urls))
+        results = list(ex.map(lambda u: audit(u, u in tagged, u in starred), urls))
     # Sequential retry: parallel curl under load produces transient timeouts
     # that a lone re-check resolves — only report links that fail twice.
-    retried = {url: audit(url, url in tagged) for url, ok, _ in results if not ok}
+    retried = {url: audit(url, url in tagged, url in starred) for url, ok, _ in results if not ok}
     results = [retried.get(url, (url, ok, info)) for url, ok, info in results]
     bad = []
     for url, ok, info in sorted(results, key=lambda r: r[0]):

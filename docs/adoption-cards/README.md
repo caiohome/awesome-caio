@@ -14,11 +14,25 @@ Keep cards short enough to update on the same PR as any version bump. This direc
 
 ## Index · 卡片索引
 
+### Part I · Decision Playbooks (D1–D7 — portfolio, sourcing, governance & economics)
+
+| Playbook | CAIO decision(s) | Core output / control |
+| --- | --- | --- |
+| [`09-regulatory-overlay.md`](09-regulatory-overlay.md) | **D5** Risk & compliance | EU AI Act / GDPR / China (暂行办法·备案·标识·等保·PIPL) / US (NIST·SR 26-2) / ISO 42001 & Gartner AI TRiSM control crosswalk |
+| [`10-agent-autonomy-policy.md`](10-agent-autonomy-policy.md) | **D5** Agent autonomy | L0–L4 autonomy ladder, Anthropic workflows-before-agents, Palantir governed actions, least-privilege identity & 3-layer kill switch |
+| [`11-tco-build-vs-api-finops.md`](11-tco-build-vs-api-finops.md) | **D7** Funding & TCO | Self-host vs API break-even formula, hidden OSS costs, IP indemnity trade-off, §06 gateway FinOps & steward-risk backtest |
+| [`12-operating-model.md`](12-operating-model.md) | **D6** Operating model & talent | CoE → hub-and-spoke → federated, Starter Stack RACI, McKinsey domain rewiring, shadow-AI front door, Palantir FDE/bootcamps & literacy |
+| [`13-value-portfolio-and-measurement.md`](13-value-portfolio-and-measurement.md) | **D1 + D7** Value & ROI | Verifiability-sorted use-case pattern map, weighted intake rubric, controlled cohort measurement (METR/DORA), 90-day stop-loss |
+| [`14-sourcing-suite-vs-compose.md`](14-sourcing-suite-vs-compose.md) | **D2** Buy vs compose vs build | Per-function suite-AI vs OSS map, layering AI onto incumbent ERPs/CRMs, ontology pattern & 7 closed-suite exit clauses |
+| [`15-roadmap-and-stage-gates.md`](15-roadmap-and-stage-gates.md) | **D4 + D5** Rollout & gates | 0–90d / 3–9m / 9–18m sequence, Profiles A/B/C, 9-item business stage gate (paired with `stage_gate.py`) & AI system inventory |
+
+### Part II · Layer Adoption & Exit Cards (technical & business layers)
+
 | Card | Scope | Current primary baseline | Warm fallback / exit route |
 | --- | --- | --- | --- |
 | [`_TEMPLATE.md`](_TEMPLATE.md) | Blank template (placeholder text only, CI-safe) | — | — |
-| [`01-foundation-models-routing.md`](01-foundation-models-routing.md) | Open-weight core + closed escalation | Qwen4-35B-A3B (Apache) + DeepSeek-V4.1-Flash-1214 (MIT) | Gemma 4 (Apache) / gpt-oss (Apache); gatewayed closed models for non-sensitive workloads |
-| [`02-inference-and-gateway.md`](02-inference-and-gateway.md) | Inference engine & LLM gateway | vLLM + Higress / LiteLLM (MIT core) | vLLM↔SGLang swap; Higress when LiteLLM `enterprise/` terms conflict |
+| [`01-foundation-models-routing.md`](01-foundation-models-routing.md) | Open-weight core + closed escalation | Jurisdiction-chosen open weights (Qwen4 / DeepSeek-V4.1 or Western Gemma 4 / gpt-oss) | Cross-lane swap + gatewayed closed escalation; pin checkpoint & LICENSE hash |
+| [`02-inference-and-gateway.md`](02-inference-and-gateway.md) | Inference engine & LLM gateway | vLLM + Higress / LiteLLM (MIT core) / Agent Router (AAIF/LF) | vLLM↔SGLang swap; Higress or Agent Router when LiteLLM `enterprise/` terms conflict |
 | [`03-agent-orchestration.md`](03-agent-orchestration.md) | Controllable agent runtime | LangGraph + Microsoft Agent Framework 1.x | Deterministic DAG / Pydantic AI workflows; sandbox isolation |
 | [`04-coding-assistant-migration.md`](04-coding-assistant-migration.md) | IDE & CLI coding agents (post-Tabby/Continue/Roo) | Cline + Kilo Code; Qwen Code / OpenCode CLI | Swap IDE harness, keep model endpoint behind gateway |
 | [`05-cyber-ai-defense-soc.md`](05-cyber-ai-defense-soc.md) | Security for AI + AI for SecOps | safetensors/cosign/Trivy + nono + OpenSearch + Vigil (pilot) | Approved vendor blue-team tiers (Daybreak Blue) + internal open-weight lane |

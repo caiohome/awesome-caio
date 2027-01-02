@@ -7,6 +7,8 @@ This directory is the concrete companion to [§16 · Private / Xinchuang / Edge 
 
 Everything here is **vendor-neutral and LAN-safe**: no template makes an external network call at runtime. Adapt the placeholders (`kb.internal`, `gw.internal`, …) to your own intranet hosts.
 
+> **Relationship to the Reference Starter Stack:** `/bundle` is a **single-node air-gap pilot skeleton** (`Ollama + pgvector + ContextForge + Open WebUI`) meant to validate zero-egress staging and [`stage_gate.py`](scripts/stage_gate.py). For multi-team production, graduate to the [Reference Starter Stack](../README.md#reference-starter-stack) (`vLLM + Milvus/RAGFlow + Higress + Langfuse`) and pass both `stage_gate.py --mode production` and the business stage gate in [Playbook Card 15](../docs/adoption-cards/15-roadmap-and-stage-gates.md).
+
 ## What's inside
 
 | Path | What it is | Covers |

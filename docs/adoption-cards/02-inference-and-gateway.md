@@ -12,7 +12,7 @@ List sections: [§04 Inference](../../README.md#04--inference-engines), [§06 Ga
 
 - **Primary engine:** [vLLM](https://github.com/vllm-project/vllm) (`v0.36` release line verified Dec 2026; pin exact image `@sha256` digest). Xinchuang / Ascend variant: `vllm-ascend` (`v0.30` line).
 - **Alternative engine:** [SGLang](https://github.com/sgl-project/sglang) (`v1.0.x` line) kept benchmarked on the same model checkpoint for hot failover.
-- **Gateway:** [Higress](https://github.com/higress-group/higress) (pure Apache-2.0, `v2.2` line) for clean-license/air-gap deployments, or [LiteLLM](https://github.com/BerriAI/litellm) for broadest model adapters. **One-API removed from defaults** (no main commits since Feb 2025).
+- **Gateway:** [Higress](https://github.com/higress-group/higress) (pure Apache-2.0, `v2.2` line) or [Agent Router (ex-Envoy AI Gateway)](https://github.com/theagentrouter/agent-router) (AAIF/LF, Apache-2.0, Envoy/K8s-native) for clean-license/air-gap deployments, or [LiteLLM](https://github.com/BerriAI/litellm) for broadest model adapters. **One-API removed from defaults** (no main commits since Feb 2025). Wire gateway keys and budgets to BU showback/chargeback and unit-cost dashboards per [Card 11](11-tco-build-vs-api-finops.md).
 
 ## Data & license boundary · 数据与许可边界
 

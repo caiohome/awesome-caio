@@ -19,6 +19,7 @@ List section: [§01 Foundation Models & Open Weights](../../README.md#01--founda
 - **Local open weights:** internal production and fine-tuned derivatives allowed under verified MIT/Apache-2.0 text. **Redistribution** of checkpoints (selling an appliance with weights) triggers license-notice obligations — legal checks redistributed bundle contents.
 - **Custom weight checkpoints not in default:** GLM-5.4 (`$1B` group revenue + MaaS review clause), Kimi K3/K3.1 (internal use exempt; MaaS/revenue thresholds apply externally), MiniMax M3 (attribution/notice/written-authorization thresholds). [MiniMax M4](https://github.com/MiniMax-AI/MiniMax-M4) weights are not yet downloadable on 2027-01-01 — excluded until files + LICENSE land and re-review.
 - **Closed API routing:** permitted only for data classes approved by legal/data-residency policy. Customer secrets and unreleased PII/PHI stay on local weights.
+- **Three non-license CAIO decisions:** (1) **Origin** is chosen by jurisdiction × data class × internal/external use, not treated as a global default ([Card 15 Profiles A/B/C](15-roadmap-and-stage-gates.md)); (2) **IP indemnity** — open weights carry none, whereas enterprise closed APIs may offer conditional output indemnity ([Card 11](11-tco-build-vs-api-finops.md)); (3) **Regulatory overlay** — fine-tuning or rebranding open weights may trigger provider duties ([Card 09](09-regulatory-overlay.md)).
 
 ## Exit triggers · 退出触发条件
 
